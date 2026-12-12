@@ -507,6 +507,8 @@
 </head>
 <body>
 
+  <audio id="bgmAudio" src="bgm.mp3" loop preload="auto"></audio>
+
   <header>
     <div class="nav-inner">
       <a class="site-title" href="#top">Lemon 林芳婧<span>Fubon Angels</span></a>
@@ -539,7 +541,6 @@
       </div>
 
       <div class="portrait-frame">
-        <!-- 這裡直接改用同資料夾檔名（例如 檸檬02.jpeg），方便你之後替換 -->
         <img id="heroPhoto" src="檸檬02.jpeg" alt="檸檬在球場比愛心" />
         <div class="portrait-note">
           <span>球場應援畫面</span>
@@ -768,40 +769,24 @@
       boardText.classList.toggle("sky");
     });
 
-    let ctx = null;
-    let timer = null;
-    let playing = false;
+    const bgmAudio = document.getElementById("bgmAudio");
     const bgmBtn = document.getElementById("bgmBtn");
-    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
-    let idx = 0;
+    let playing = false;
+    bgmAudio.volume = 0.55;
 
-    function tickNote(freq) {
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.value = freq;
-      const t = ctx.currentTime;
-      gain.gain.setValueAtTime(0.05, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.28);
-    }
-
-    bgmBtn.addEventListener("click", () => {
+    bgmBtn.addEventListener("click", async () => {
       if (!playing) {
-        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-        if (ctx.state === "suspended") ctx.resume();
-        playing = true;
-        bgmBtn.textContent = "配樂：開";
-        bgmBtn.classList.add("active");
-        tickNote(notes[idx++ % notes.length]);
-        timer = setInterval(() => tickNote(notes[idx++ % notes.length]), 320);
+        try {
+          await bgmAudio.play();
+          playing = true;
+          bgmBtn.textContent = "配樂：開";
+          bgmBtn.classList.add("active");
+        } catch (err) {
+          alert("找不到或無法播放 bgm.mp3，請確認已將音檔上傳至與網頁相同的資料夾。");
+        }
       } else {
+        bgmAudio.pause();
         playing = false;
-        clearInterval(timer);
         bgmBtn.textContent = "配樂：關";
         bgmBtn.classList.remove("active");
       }
@@ -809,3 +794,6 @@
   </script>
 </body>
 </html>
+```[cite: 2, 3, 7]
+
+存檔推上去之後，記得確認 `bgm.mp3`、`檸檬02.jpeg`、`檸檬01.jpeg` 都在同一個目錄下即可[cite: 2, 3, 7]。
