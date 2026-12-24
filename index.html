@@ -234,6 +234,33 @@ body.is-admin div.admin-only-tool{display:block!important}
   .hero-content{animation:none}
   .hero-scroll{animation:none}
 }
+/* ===== v3: ananote-style editorial cards — softer, tidier ===== */
+:root{--soft-shadow:0 6px 24px rgba(120,90,40,.08);--warm-shadow:0 14px 36px rgba(120,90,40,.13)}
+.card,.form-card{border-radius:28px}
+.quote-card{border-radius:28px}
+.info-box{border-radius:18px}
+.tag{padding:6px 14px}
+
+/* schedule: ananote card — small date / title / place / category chip */
+.sched-card{border-radius:22px;padding:22px 22px 18px;display:flex;flex-direction:column}
+.sched-date{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.sched-title{font-size:19px;margin-top:6px}
+.sched-place{margin-top:6px}
+.sched-foot{margin-top:auto;padding-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sched-chip{display:inline-block;padding:4px 12px;border-radius:999px;background:#FFF3C4;color:#7A5C2E;font-size:12px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.sched-chip.cat-event{background:#FDF1E3;color:#A06844}
+.sched-card .going-btn{margin-top:0}
+
+/* quote: small editorial meta row (number + category tag) */
+.quote-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
+.quote-no{font-size:12px;font-weight:700;letter-spacing:.22em;color:var(--faint)}
+.quote-tag{display:inline-block;padding:4px 12px;border-radius:999px;background:#FAF0DA;color:#7A5C2E;font-size:12px;font-weight:700}
+.quote-card .quote-text{margin-top:14px}
+
+/* guestbook: tidy equal-height note cards, softer shadow */
+.msg-card{border-radius:20px;display:flex;flex-direction:column}
+.msg-card .like-btn{margin-top:auto;padding-top:12px}
+
 </style>
 </head>
 <body>
@@ -339,6 +366,7 @@ body.is-admin div.admin-only-tool{display:block!important}
       <p class="hand-label">a little pick-me-up</p>
       <h2 class="title" style="font-size:clamp(1.9rem,3.5vw,2.4rem)">檸檬語錄小卡</h2>
       <p class="sub">心情不太好的日子，或進場前想充個電，抽一張吧。</p>
+      <div class="quote-meta"><span class="quote-no" id="quote-no">NO. 01 / 07</span><span class="quote-tag">語錄小卡</span></div>
       <blockquote id="quote-text" class="quote-text">「只要站在應援台上看到你們的笑容，再累都會瞬間充滿電！」</blockquote>
       <p id="quote-from" class="quote-from">— LEMON #17</p>
       <div class="btn-row">
@@ -468,11 +496,14 @@ var quotes=[
   '我是檸檬，酸酸甜甜，剛剛好。'
 ];
 var currentQuote=quotes[0];
+var currentQuoteIdx=0;
 function drawQuote(){
-  var next=quotes[Math.floor(Math.random()*quotes.length)];
-  if(next===currentQuote && quotes.length>1) return drawQuote();
-  currentQuote=next;
-  document.getElementById('quote-text').textContent='「'+next+'」';
+  var idx=Math.floor(Math.random()*quotes.length);
+  if(idx===currentQuoteIdx && quotes.length>1) return drawQuote();
+  currentQuoteIdx=idx; currentQuote=quotes[idx];
+  document.getElementById('quote-text').textContent='「'+currentQuote+'」';
+  var qn=document.getElementById('quote-no');
+  if(qn) qn.textContent='NO. '+('0'+(idx+1)).slice(-2)+' / '+('0'+quotes.length).slice(-2);
 }
 function copyQuote(){
   if(navigator.clipboard){ navigator.clipboard.writeText(currentQuote).then(function(){showToast('複製好了')}); }
@@ -504,10 +535,12 @@ function renderSchedule(){
   scheduleData.filter(function(s){return scheduleFilter==='all'||s.type===scheduleFilter}).forEach(function(s){
     var going=!!goingMap[s.id];
     var card=document.createElement('div'); card.className='sched-card';
+    var cat=s.type==='event'?'特別場次':(s.type==='basketball'?'籃球主場':'主場例行賽');
     card.innerHTML='<p class="sched-date">'+s.date+'</p>'+
       '<p class="sched-title">'+s.title+'</p>'+
       '<p class="sched-place">📍 '+s.place+'</p>'+
-      '<button class="going-btn'+(going?' on':'')+'" onclick="toggleGoing(\''+s.id+'\')">'+(going?'已標記進場 ✓':'標記我要去')+'</button>';
+      '<div class="sched-foot"><span class="sched-chip'+(s.type==='event'?' cat-event':'')+'">'+cat+'</span>'+
+      '<button class="going-btn'+(going?' on':'')+'" onclick="toggleGoing(\''+s.id+'\')">'+(going?'已標記進場 ✓':'標記我要去')+'</button></div>';
     list.appendChild(card);
   });
   if(!list.children.length) list.innerHTML='<p class="empty-note">這個分類目前沒有場次。</p>';
@@ -536,7 +569,6 @@ function renderMessages(){
   messages.forEach(function(m,idx){
     var el=document.createElement('div'); el.className='msg-card';
     el.style.background=bgs[idx%3];
-    el.style.transform='rotate('+((idx%2===0)?'-0.6':'0.6')+'deg)';
     el.innerHTML='<p class="msg-name">'+m.tag+' '+escapeHtml(m.name)+'</p>'+
       '<p class="msg-text">'+escapeHtml(m.text)+'</p>'+
       '<button class="like-btn" onclick="likeMessage('+idx+')"><span class="heart">♥</span> '+m.likes+'</button>';
